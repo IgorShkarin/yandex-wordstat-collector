@@ -1,0 +1,26 @@
+{
+  "name": "yandex-wordstat-collector",
+  "version": "0.1.0",
+  "description": "Reliable Yandex Wordstat collector with resume, state recovery, and Codex skill support for repeatable keyword research workflows.",
+  "type": "module",
+  "bin": {
+    "wordstat-di": "./bin/wordstat.js"
+  },
+  "scripts": {
+    "test": "node --test",
+    "summary": "node ./bin/wordstat.js --summary-only"
+  },
+  "keywords": [
+    "yandex",
+    "wordstat",
+    "seo",
+    "keyword-research",
+    "search-api",
+    "codex-skill",
+    "demand-intelligence"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  }
+}
