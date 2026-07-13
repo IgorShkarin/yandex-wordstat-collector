@@ -1,3 +1,168 @@
+# Надежный Yandex Wordstat Collector для повторяемого SEO-исследования
+
+[English version ↓](#english-version)
+
+[![test](https://github.com/IgorShkarin/yandex-wordstat-collector/actions/workflows/test.yml/badge.svg)](https://github.com/IgorShkarin/yandex-wordstat-collector/actions/workflows/test.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Node.js >=20](https://img.shields.io/badge/node-%3E%3D20-brightgreen.svg)](package.json)
+
+Надежный сборщик частот Yandex Wordstat для SEO, keyword research, оценки спроса и агентных/Codex workflow.
+
+Он сделан для длинных Wordstat-выгрузок, где обычно больно: лимиты, прерванные запуски, `totalCount: null`, повторный запуск, неполные данные и неясно, можно ли доверять результату.
+
+## Зачем это нужно
+
+Большинство Wordstat-скриптов просто получают данные. Этот проект отвечает на более важный вопрос: данные действительно собраны или запуск только выглядит успешным?
+
+Если частотность влияет на SEO-страницы, market sizing, контент-план или продуктовые ставки, строка с `totalCount: null` не должна считаться прогрессом. Это риск. Collector делает этот риск видимым.
+
+## Возможности
+
+- Yandex Search API Wordstat `topRequests`
+- retry с backoff и jitter для `429`, `5xx` и временных сетевых ошибок
+- resumable state с отдельными bucket: `completed`, `incomplete`, `failed`
+- quota ledger: attempted, succeeded, retried, quota blocked, cooldown marker
+- cache semantics через `--cache-ttl-hours` и `--refresh-stale`
+- recovery-команды: `--retry-incomplete`, `--export-incomplete-phrases`
+- null-result policy: `retryable_null_total_count` и `exhausted_null_total_count`
+- atomic state writes для crash-resistant checkpoint
+- machine-readable JSON summary и human-readable Markdown
+- Codex skill в `skills/wordstat`
+- тесты на mock fixtures без API-ключа
+
+## Чем отличается
+
+Большинство публичных Wordstat-инструментов оптимизируют первый успешный API-ответ. Этот проект оптимизирует повторяемость под сбоями:
+
+- `totalCount: null` никогда не считается завершенными данными;
+- прерванный запуск можно продолжить с последнего сохраненного checkpoint;
+- failed и incomplete phrase-region pairs видны и восстановимы;
+- summary достаточно структурирован для агентов и достаточно прост для человека;
+- Codex skill превращает сбор частот в workflow, а не одноразовый скрипт.
+
+## Быстрый старт
+
+```bash
+npm test
+node ./bin/wordstat.js \
+  --phrases "куда вложить деньги,робо эдвайзер" \
+  --regions 225,213 \
+  --out-dir docs/analysis/wordstat \
+  --max-requests 20
+```
+
+Авторизация читается из:
+
+1. `WORDSTAT_API_KEY`
+2. `YANDEX_SEARCH_API_KEY`
+3. `~/.config/codex-tools/yandex-search-api-key`
+
+Секреты намеренно не печатаются.
+
+## CLI
+
+```bash
+wordstat-di --phrases "a,b" --regions 225,213
+wordstat-di --phrases-file seeds.txt --out-dir docs/analysis/wordstat --max-requests 50
+wordstat-di --retry-incomplete --out-dir docs/analysis/wordstat
+wordstat-di --export-incomplete-phrases --out-dir docs/analysis/wordstat
+wordstat-di --summary-only --out-dir docs/analysis/wordstat
+```
+
+Флаги надежности:
+
+```bash
+--max-retries 3
+--retry-base-ms 1200
+--retry-max-ms 15000
+--retry-incomplete
+--force-retry-null
+--max-null-attempts 3
+--refresh-stale
+--cache-ttl-hours 168
+```
+
+## Контракт вывода
+
+State хранится в `wordstat-state-v2.json`:
+
+```json
+{
+  "schemaVersion": 2,
+  "inputFingerprint": "sha256...",
+  "completed": {},
+  "incomplete": {},
+  "failed": {},
+  "quota": {
+    "attempted": 0,
+    "succeeded": 0,
+    "retried": 0,
+    "quotaBlocked": 0,
+    "cooldownUntil": null
+  }
+}
+```
+
+Summary использует стабильный JSON envelope:
+
+```json
+{
+  "ok": true,
+  "coverage": {
+    "requestedPairs": 10,
+    "completedPairs": 8,
+    "incompletePairs": 1,
+    "retryableNullPairs": 1,
+    "exhaustedNullPairs": 0,
+    "failedPairs": 1,
+    "remainingPairs": 2
+  },
+  "quota": {},
+  "insights": {
+    "topSeedTotals": [],
+    "topExpandedPhrases": []
+  },
+  "errors": [],
+  "nextAction": "wordstat-di --retry-incomplete --out-dir docs/analysis/wordstat"
+}
+```
+
+## Codex Skill
+
+Встроенный skill срабатывает на `wordstat`, `вордстат`, `частотность`, `частоты фраз` и похожие запросы. Скопируйте `skills/wordstat` в `~/.codex/skills/wordstat` или упакуйте его как часть Codex plugin.
+
+Пример запроса:
+
+```text
+Use $wordstat to collect Yandex Wordstat frequencies for these phrases, resume partial runs, and report incomplete pairs separately.
+```
+
+## Сценарии
+
+- SEO keyword research для Yandex-first рынков
+- региональное расширение семантики
+- повторяемые content planning workflows
+- оценка спроса через поисковую частотность
+- Codex/agent workflows, которым нужен deterministic JSON output
+
+## Roadmap
+
+- поддержка `dynamics`
+- поддержка `regions`
+- MCP wrapper
+- npm publish
+- crash-kill integration test
+
+## Лицензия
+
+MIT
+
+---
+
+## English Version
+
+[Русская версия ↑](#надежный-yandex-wordstat-collector-для-повторяемого-seo-исследования)
+
 # Reliable Yandex Wordstat Collector for Repeatable SEO Research
 
 A reliable Yandex Wordstat collector for batch keyword research, resumable runs, and Codex-powered automation workflows.
@@ -23,6 +188,16 @@ If keyword data informs SEO pages, market sizing, content bets, or product strat
 - Machine-readable JSON summary and human-readable Markdown
 - Codex skill packaged in `skills/wordstat`
 - Tests with mock fixtures; no API key required
+
+## What Makes It Different
+
+Most public Wordstat tools optimize for the first successful API response. This project optimizes for repeatable runs under failure:
+
+- `totalCount: null` is never counted as completed data;
+- interrupted jobs can continue from the last committed checkpoint;
+- failed and incomplete phrase-region pairs are visible and recoverable;
+- summaries are machine-readable enough for agents and simple enough for humans;
+- the included Codex skill turns the collector into a repeatable workflow, not a one-off script.
 
 ## Quick Start
 
@@ -94,11 +269,11 @@ Summary output uses a stable envelope:
   "ok": true,
   "coverage": {
     "requestedPairs": 10,
-      "completedPairs": 8,
-      "incompletePairs": 1,
-      "retryableNullPairs": 1,
-      "exhaustedNullPairs": 0,
-      "failedPairs": 1,
+    "completedPairs": 8,
+    "incompletePairs": 1,
+    "retryableNullPairs": 1,
+    "exhaustedNullPairs": 0,
+    "failedPairs": 1,
     "remainingPairs": 2
   },
   "quota": {},
@@ -114,6 +289,20 @@ Summary output uses a stable envelope:
 ## Codex Skill
 
 The included skill triggers on `wordstat`, `вордстат`, `частотность`, `частоты фраз`, and similar requests. Copy `skills/wordstat` into `~/.codex/skills/wordstat` or package it as part of a Codex plugin.
+
+Example prompt:
+
+```text
+Use $wordstat to collect Yandex Wordstat frequencies for these phrases, resume partial runs, and report incomplete pairs separately.
+```
+
+## Use Cases
+
+- SEO keyword research for Yandex-first markets
+- regional keyword expansion
+- repeatable content planning workflows
+- market sizing from search demand
+- Codex/agent workflows that need deterministic JSON outputs
 
 ## Roadmap
 
