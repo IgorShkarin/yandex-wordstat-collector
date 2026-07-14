@@ -27,7 +27,9 @@
 - null-result policy: `retryable_null_total_count` и `exhausted_null_total_count`
 - atomic state writes для crash-resistant checkpoint
 - machine-readable JSON summary и human-readable Markdown
-- Codex skill в `skills/wordstat`
+- Codex skill в `skills/wordstat` с экономной оркестрацией субагентов
+- SEO-словарь: по 25 существительных, прилагательных и глаголов плюс 25 фраз
+- 10 приоритетных рекомендаций для связки `H1 + <p>`-подзаголовок
 - тесты на mock fixtures без API-ключа
 
 ## Чем отличается
@@ -150,10 +152,34 @@ Summary использует стабильный JSON envelope:
 
 Встроенный skill срабатывает на `wordstat`, `вордстат`, `частотность`, `частоты фраз` и похожие запросы. Скопируйте `skills/wordstat` в `~/.codex/skills/wordstat` или упакуйте его как часть Codex plugin.
 
+Для объемных SEO-задач навык может отдавать младшим экономичным субагентам
+независимые операции: нормализацию, дедупликацию, разметку частей речи,
+подготовку черновых словарей и проверку полноты. Основной агент выбирает регионы
+и лимиты, кластеризует интенты, интерпретирует частоты, проверяет результат и
+принимает финальное решение. API-ключи субагентам не передаются, а сбор данных
+выполняет CLI.
+
+При запросе SEO-анализа навык дополнительно выдает:
+
+- рекомендуемую связку `H1 + <p>`-подзаголовок;
+- ровно 25 существительных, 25 прилагательных и 25 глаголов;
+- ровно 25 естественных примеров фраз;
+- ровно 10 приоритетных рекомендаций для повышения релевантности страницы.
+
+Частотность не гарантирует позицию в поиске. Навык разделяет данные Wordstat и
+сгенерированные рекомендации, избегает переспама и учитывает интент, качество
+страницы, конкуренцию, внутреннюю перелинковку и техническое SEO.
+
 Пример запроса:
 
 ```text
 Use $wordstat to collect Yandex Wordstat frequencies for these phrases, resume partial runs, and report incomplete pairs separately.
+```
+
+Пример SEO-запроса:
+
+```text
+Используй $wordstat для целевой фразы. Предложи H1 и <p>-подзаголовок, составь SEO-словарь 25/25/25, дай 25 примеров фраз и 10 рекомендаций.
 ```
 
 ## Сценарии
@@ -205,7 +231,9 @@ If keyword data informs SEO pages, market sizing, content bets, or product strat
 - Null-result policy: `retryable_null_total_count` and `exhausted_null_total_count`
 - Atomic state writes for crash-resistant checkpoints
 - Machine-readable JSON summary and human-readable Markdown
-- Codex skill packaged in `skills/wordstat`
+- Codex skill in `skills/wordstat` with cost-aware subagent orchestration
+- SEO vocabulary: 25 nouns, 25 adjectives, 25 verbs, and 25 example phrases
+- 10 prioritized recommendations for an `H1 + <p>` subtitle pair
 - Tests with mock fixtures; no API key required
 
 ## What Makes It Different
@@ -328,10 +356,34 @@ Summary output uses a stable envelope:
 
 The included skill triggers on `wordstat`, `вордстат`, `частотность`, `частоты фраз`, and similar requests. Copy `skills/wordstat` into `~/.codex/skills/wordstat` or package it as part of a Codex plugin.
 
+For larger SEO jobs, the skill can delegate independent operations to fast,
+economical subagents: normalization, deduplication, part-of-speech tagging,
+draft vocabulary preparation, and coverage checks. The main agent chooses regions
+and request budgets, clusters intent, interprets frequencies, validates the work,
+and owns the final decision. API keys are never passed to subagents; the CLI
+performs data collection.
+
+For SEO analysis, the skill also returns:
+
+- a recommended `H1 + <p>` subtitle pair;
+- exactly 25 nouns, 25 adjectives, and 25 verbs;
+- exactly 25 natural example phrases;
+- exactly 10 prioritized recommendations for improving page relevance.
+
+Frequency does not guarantee rankings. The skill separates Wordstat observations
+from generated recommendations, avoids keyword stuffing, and considers intent,
+page quality, competition, internal linking, and technical SEO.
+
 Example prompt:
 
 ```text
 Use $wordstat to collect Yandex Wordstat frequencies for these phrases, resume partial runs, and report incomplete pairs separately.
+```
+
+SEO example:
+
+```text
+Use $wordstat for this target phrase. Recommend an H1 and <p> subtitle, create a 25/25/25 SEO vocabulary, provide 25 example phrases, and give 10 recommendations.
 ```
 
 ## Use Cases

@@ -1,4 +1,4 @@
 interface:
   display_name: "Wordstat"
-  short_description: "Reliable Yandex Wordstat demand collector"
-  default_prompt: "Use $wordstat to collect reliable Yandex Wordstat frequencies for these phrases."
+  short_description: "Wordstat research and SEO content guidance"
+  default_prompt: "Use $wordstat to collect reliable frequencies and turn them into an evidence-based SEO vocabulary, H1, subtitle, and recommendations."
