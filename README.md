@@ -59,6 +59,25 @@ node ./bin/wordstat.js \
 
 Секреты намеренно не печатаются.
 
+## Настройка Yandex Cloud / AI Studio
+
+Для Wordstat нужен не просто любой API-ключ AI Studio. Нужны три вещи:
+
+1. Сервисный аккаунт с ролью `search-api.webSearch.user` на каталоге, где работает Search API.
+2. API-ключ этого сервисного аккаунта с областью действия `yc.search-api.execute`.
+3. Активный биллинг в Yandex Cloud.
+
+Практический чек:
+
+- назначайте `search-api.webSearch.user` на каталог, а не на страницу самого сервисного аккаунта;
+- при создании API-ключа выберите scope `yc.search-api.execute`;
+- если API отвечает `403 Permission denied` с `resource-manager.folder` / `cloud` / `organization`, проверьте роль, scope ключа и биллинг;
+- если часть пар успела упасть с `403`, после исправления доступа запустите `--retry-incomplete`.
+
+```bash
+node ./bin/wordstat.js --retry-incomplete --out-dir docs/analysis/wordstat
+```
+
 ## CLI
 
 ```bash
@@ -217,6 +236,25 @@ Auth is read from:
 3. `~/.config/codex-tools/yandex-search-api-key`
 
 Secrets are never printed intentionally.
+
+## Yandex Cloud / AI Studio Setup
+
+Wordstat needs more than a generic AI Studio API key. You need three things:
+
+1. A service account with the `search-api.webSearch.user` role on the folder where Search API runs.
+2. An API key for that service account with the `yc.search-api.execute` scope.
+3. Active Yandex Cloud billing.
+
+Practical checklist:
+
+- assign `search-api.webSearch.user` to the folder, not to the service-account resource page;
+- when creating the API key, select the `yc.search-api.execute` scope;
+- if the API returns `403 Permission denied` mentioning `resource-manager.folder`, `cloud`, or `organization`, check the role, key scope, and billing;
+- if some phrase-region pairs failed with `403`, fix access and then run `--retry-incomplete`.
+
+```bash
+node ./bin/wordstat.js --retry-incomplete --out-dir docs/analysis/wordstat
+```
 
 ## CLI
 

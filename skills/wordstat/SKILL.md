@@ -36,6 +36,7 @@ Always report:
 - Use `--retry-incomplete` to recover incomplete and failed pairs.
 - Use `--export-incomplete-phrases` when smaller batches are needed.
 - Use `--summary-only` for read-only status checks.
+- Treat Yandex API `403 Permission denied` as an access setup issue first: check service-account role `search-api.webSearch.user`, API-key scope `yc.search-api.execute`, and active billing.
 - Do not print API keys.
 
 ## References
